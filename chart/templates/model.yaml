@@ -1,0 +1,91 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ .Values.model_provider_name }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    ml.lilly.com/register: dynamic-model-v1
+  annotations:
+    app.lilly.com/flux.automated: "true"
+    app.lilly.com/flux.simple.{{ .Values.model_provider_name }}: "283234040926;{{ .Values.repo_name }};{{ .Values.autoReleaseTag }}"
+spec:
+  selector:
+    matchLabels:
+      app.kubernetes.io/name:  {{ .Values.model_provider_name }}
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name:  {{ .Values.model_provider_name }}
+        app.lrl.lilly.com/compute: serverless
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "9101"
+    spec:
+      containers:
+      - image: "283234040926.dkr.ecr.us-east-2.amazonaws.com/{{ .Values.repo_name }}:{{ include "release.tag" $ }}" # {"$imagepolicy": "{{ .Release.Namespace }}:{{ .Values.model_provider_name }}"}
+        name: model
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8080
+        resources:
+          limits:
+            memory: "1Gi"
+            cpu: "1"
+          requests:
+            memory: "1Gi"
+            cpu: "1"
+          tolerations:
+          - key: dedicated
+            value: "ec2"
+            effect: "NoExecute"
+          nodeSelector:
+            app.lrl.lilly.com/env: '{{ .Values.app_env }}'
+      - image: 283234040926.dkr.ecr.us-east-2.amazonaws.com/lrl-model-gateway:develop-sha-c12b45f # {"$imagepolicy": "{{ .Release.Namespace }}:model-gateway-policy"}
+        name: model-gateway
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 9101
+          name: metrics
+        env:
+        - name: MODEL_NAME
+          value: '{{ .Values.model_provider_name }}'
+        - name: SIDECAR_ENDPOINT
+          value: 'http://localhost:8080/'
+        - name: OPENAPI_ENDPOINT
+          value: 'http://localhost:8080/docs/v1/openapi.json'
+        - name: REDIS_HOST
+          value: 'redis-cluster:6379'
+        - name: NAMESPACE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.namespace
+        - name: MODEL_POD_NAME
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: MODEL_IMAGE
+          value: "283234040926.dkr.ecr.us-east-2.amazonaws.com/{{ .Values.repo_name }}:{{ include "release.tag" $ }}" # {"$imagepolicy": "{{ .Release.Namespace }}:{{ .Values.model_provider_name }}"}
+        - name: MODEL_PROVIDER_NAME
+          value: '{{ .Values.model_provider_name }}'
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: {{ .Values.model_provider_name }}
+  namespace: {{ .Release.Namespace }}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: {{ .Values.model_provider_name }}
+  pollingInterval: 10
+  minReplicaCount: 1
+  maxReplicaCount: 10
+  triggers:
+  - type: redis-cluster
+    metadata:
+      addresses: redis-cluster.md3-models-dev.svc:6379
+      listName: "generic-{{ .Values.model_provider_name }}-in"
+      activationListLength: "0"
+      listLength: "100"

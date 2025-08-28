@@ -1,0 +1,17 @@
+services:
+  api-dev:
+    networks:
+      - main
+    container_name: api
+    image: api:latest
+    environment:
+      DEV: "true"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./:/code
+    command: bash -c "mkdir -p /space_files && cd /code/ && ENVIRONMENT=LOCAL python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8080 --proxy-headers"
+networks:
+  main:
+volumes:
+  minio:

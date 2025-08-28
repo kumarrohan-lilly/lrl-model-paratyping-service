@@ -1,0 +1,6 @@
+
+tag_stream: main
+autoReleaseTag: glob:prod-sha-*
+model_provider_name: my-model-provider
+repo_name: lrl-model-gateway-model-template
+app_env: dev
