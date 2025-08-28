@@ -162,3 +162,5 @@ cython_debug/
 #.idea/
 
 .generated
+app/models/checkpoint-6055
+app/models/__MACOSX

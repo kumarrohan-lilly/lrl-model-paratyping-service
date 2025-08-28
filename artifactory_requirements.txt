@@ -1,0 +1,5 @@
+--extra-index-url https://elilillyco.jfrog.io/elilillyco/api/pypi/biologics-it-pypi-lc/simple
+biologica-analysis==0.3.20250218.712
+
+--extra-index-url https://elilillyco.jfrog.io/elilillyco/api/pypi/biologics-it-pypi-lc/simple
+anarci==1.4.20252702

@@ -5,9 +5,9 @@ from pydantic import BaseModel
 
 # Add all the model modules creatd in the models directory 
 # you would like to register to this list
-import app.models.mymodel
+import app.models.paratypingmodel
 MODELS = [
-    app.models.mymodel
+    app.models.paratypingmodel
 ]
 
 # End models list
@@ -28,6 +28,3 @@ for model in MODELS:
             tags=["ml.lilly.com/register=dynamic-model-v1"],
             summary=model.MODEL_SHORT_DESCRIPTION,
             description=model.MODEL_LONG_DESCRIPTION)
-
-
-

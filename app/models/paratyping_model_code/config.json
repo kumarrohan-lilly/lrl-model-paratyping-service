@@ -1,0 +1,6 @@
+{
+  "service_url": "https://rstudio-connect.am.lilly.com/content/64247c1d-4138-4151-a10b-84856433ae4d/biologica-anarci/fasta",
+  "bert_model": "Rostlab/prot_bert",
+  "cert_file": "paratyping_model_code/lilly_certs.cer",
+  "model_path": "/api/app/models/checkpoint-6055"
+}
